@@ -17,6 +17,10 @@ public class RubyHeartTrinket extends Trinket<RubyHeartTrinket> {
         super(rarity, properties);
     }
 
+    public static void clearPlayer(UUID uuid) {
+        LAST_HEALTH.remove(uuid);
+    }
+
     @Override
     public void onHurt(Player owner, DamageSource source, float amount) {
         LAST_HEALTH.put(owner.getUUID(), owner.getHealth());

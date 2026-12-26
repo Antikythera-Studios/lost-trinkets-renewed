@@ -23,13 +23,15 @@ public class TrinketButton extends Button {
             this.isHovered = mouseX >= this.getX() && mouseY >= this.getY()
                     && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
             this.texture.draw(guiGraphics, this.getX(), this.getY());
+            guiGraphics.flush();
             int i = (this.texture.getWidth() - 16) / 2;
             int j = (this.texture.getHeight() - 16) / 2;
             guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(i + this.getX() - 2.0F, j + this.getY() - 2.0F, 0.0F);
+            guiGraphics.pose().translate(i + this.getX() - 2.0F, j + this.getY() - 2.0F, 10.0F);
             guiGraphics.pose().scale(1.25F, 1.25F, 1.0F);
             guiGraphics.renderFakeItem(new ItemStack(this.trinket.getItem()), 0, 0);
             guiGraphics.pose().popPose();
+            guiGraphics.flush();
         }
     }
 }

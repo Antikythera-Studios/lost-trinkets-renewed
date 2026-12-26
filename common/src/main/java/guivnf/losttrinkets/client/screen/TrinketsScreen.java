@@ -21,6 +21,7 @@ public class TrinketsScreen extends AbstractLTScreen {
     private int x, y;
     private final int columns = 10, rows = 4, btnDim = 28;
     private final List<TrinketButton> trinketButtons = new ArrayList<>();
+    private final List<IconButton> iconButtons = new ArrayList<>();
 
     public TrinketsScreen() {
         super(Component.translatable("gui.losttrinkets.trinket.active"));
@@ -29,6 +30,7 @@ public class TrinketsScreen extends AbstractLTScreen {
     @Override
     protected void init() {
         trinketButtons.clear();
+        iconButtons.clear();
         if (this.minecraft.player != null) {
             this.x = this.width / 2 - this.columns * this.btnDim / 2;
             this.y = this.height / 2 - this.rows * this.btnDim / 2;
@@ -82,6 +84,7 @@ public class TrinketsScreen extends AbstractLTScreen {
                                     list -> list.add(Component.translatable("gui.losttrinkets.trinket.slot.click.add")
                                             .withStyle(ChatFormatting.GREEN)));
                         }
+                        iconButtons.add(slotBtn);
                         addRenderableWidget(slotBtn);
                         if (locked)
                             break label;
@@ -97,6 +100,9 @@ public class TrinketsScreen extends AbstractLTScreen {
         super.render(guiGraphics, mx, my, pt);
         String s = getTitle().getString();
         guiGraphics.drawString(this.font, s, this.width / 2 - this.font.width(s) / 2, this.y - 20, 0x999999);
+        for (IconButton btn : this.iconButtons) {
+            btn.renderTooltipIfHovered(guiGraphics, mx, my);
+        }
         for (TrinketButton btn : this.trinketButtons) {
             if (btn.isHovered()) {
                 ITrinket trinket = btn.trinket;
