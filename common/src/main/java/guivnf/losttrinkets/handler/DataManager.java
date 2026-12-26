@@ -8,6 +8,7 @@ import guivnf.losttrinkets.api.player.PlayerData;
 import guivnf.losttrinkets.api.trinket.Trinket;
 import guivnf.losttrinkets.api.trinket.Trinkets;
 import guivnf.losttrinkets.config.Configs;
+import guivnf.losttrinkets.item.trinkets.RubyHeartTrinket;
 import guivnf.losttrinkets.network.packet.SyncDataPacket;
 
 public class DataManager {
@@ -59,13 +60,16 @@ public class DataManager {
         data.wasFlying = player.getAbilities().flying;
         // reset so SyncFlyPacket is resent on next login
         data.allowFlying = false;
+        RubyHeartTrinket.clearPlayer(player.getUUID());
     }
 
     public static void respawn(Player player) {
+        LostTrinketsAPI.getData(player).allowFlying = false;
         sync(player);
     }
 
     public static void changedDimension(Player player) {
+        LostTrinketsAPI.getData(player).allowFlying = false;
         sync(player);
     }
 

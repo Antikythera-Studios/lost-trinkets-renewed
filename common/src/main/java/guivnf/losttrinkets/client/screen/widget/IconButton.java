@@ -28,7 +28,10 @@ public class IconButton extends Button {
     @Override
     public void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         texture.draw(graphics, getX(), getY());
-        if (isHovered && tooltipProvider != null) {
+    }
+
+    public void renderTooltipIfHovered(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (this.visible && isHovered && tooltipProvider != null) {
             List<Component> list = new ArrayList<>();
             tooltipProvider.accept(list);
             if (!list.isEmpty()) {

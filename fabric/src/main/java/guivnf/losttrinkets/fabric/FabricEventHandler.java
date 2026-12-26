@@ -5,8 +5,13 @@ import dev.architectury.event.events.common.*;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.item.BoneMealItem;
+import net.minecraft.world.item.HoeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.server.level.ServerPlayer;
 import guivnf.losttrinkets.command.MainCommand;
 import guivnf.losttrinkets.handler.DataManager;
@@ -78,6 +83,18 @@ public class FabricEventHandler {
                 EventHandler.onRightClickAir(player, hand);
             }
             return InteractionResultHolder.pass(player.getItemInHand(hand));
+        });
+
+        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+            if (!world.isClientSide()) {
+                Item item = player.getItemInHand(hand).getItem();
+                if (item instanceof HoeItem) {
+                    guivnf.losttrinkets.handler.UnlockHandler.useHoe(player);
+                } else if (item instanceof BoneMealItem) {
+                    guivnf.losttrinkets.handler.UnlockHandler.bonemeal(player);
+                }
+            }
+            return InteractionResult.PASS;
         });
 
         BlockEvent.BREAK.register((level, pos, state, player, xp) -> {

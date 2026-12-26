@@ -49,8 +49,10 @@ public class ClientPackets {
         MC.player().ifPresent(player -> {
             PlayerData data = LostTrinketsAPI.getData(player);
             data.allowFlying = msg.fly;
-            player.getAbilities().mayfly = msg.fly;
-            if (!msg.fly) {
+            if (msg.fly) {
+                player.getAbilities().mayfly = true;
+            } else if (!player.isCreative() && !player.isSpectator()) {
+                player.getAbilities().mayfly = false;
                 player.getAbilities().flying = false;
             }
         });

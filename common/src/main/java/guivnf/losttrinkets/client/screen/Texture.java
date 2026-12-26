@@ -1,5 +1,6 @@
 package guivnf.losttrinkets.client.screen;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
@@ -28,6 +29,9 @@ public class Texture {
     }
 
     public void draw(GuiGraphics graphics, int x, int y) {
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         graphics.blit(location, x, y, u, v, width, height, textureWidth, textureHeight);
     }
 

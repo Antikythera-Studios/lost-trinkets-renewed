@@ -20,16 +20,17 @@ public class MagicalFeathersTrinket extends Trinket<MagicalFeathersTrinket> impl
     @Override
     public void tick(Level level, BlockPos pos, Player player) {
         PlayerData data = LostTrinketsAPI.getData(player);
+        boolean wasMayFly = player.getAbilities().mayfly;
         player.getAbilities().mayfly = true;
         if (data.wasFlying) {
             player.getAbilities().flying = true;
             data.wasFlying = false;
         }
-        if (!data.allowFlying) {
+        if (!data.allowFlying || !wasMayFly) {
             data.allowFlying = true;
             if (!level.isClientSide && player instanceof ServerPlayer sp) {
-                // sync through both the vanilla ability system and the custom packet so
-                // the client cannot be in an inconsistent state regardless of login order.
+                // Re-sync whenever vanilla resets abilities (gamemode switch, dimension
+                // change, respawn, etc.) or on initial activation.
                 sp.onUpdateAbilities();
                 LostTrinkets.NET.toClient(new SyncFlyPacket(true), player);
             }
@@ -41,12 +42,14 @@ public class MagicalFeathersTrinket extends Trinket<MagicalFeathersTrinket> impl
         super.onDeactivated(level, pos, player);
         PlayerData data = LostTrinketsAPI.getData(player);
         if (data.allowFlying) {
-            player.getAbilities().mayfly = false;
-            player.getAbilities().flying = false;
             data.allowFlying = false;
-            if (!level.isClientSide && player instanceof ServerPlayer sp) {
-                sp.onUpdateAbilities();
-                LostTrinkets.NET.toClient(new SyncFlyPacket(false), player);
+            if (!player.isCreative() && !player.isSpectator()) {
+                player.getAbilities().mayfly = false;
+                player.getAbilities().flying = false;
+                if (!level.isClientSide && player instanceof ServerPlayer sp) {
+                    sp.onUpdateAbilities();
+                    LostTrinkets.NET.toClient(new SyncFlyPacket(false), player);
+                }
             }
         }
     }

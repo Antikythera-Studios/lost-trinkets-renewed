@@ -24,12 +24,20 @@ public abstract class PlayerEntityMixin {
     /// The entity being hit by the current `attack` call.
     @Unique
     private Entity losttrinkets$attackTarget;
+    @Unique
+    private boolean losttrinkets$horseshoeWasActive;
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void losttrinkets$updateStepHeight(CallbackInfo ci) {
         Player self = (Player) (Object) this;
-        boolean active = LostTrinketsAPI.getTrinkets(self).isActive(Itms.HORSESHOE.get());
-        self.setMaxUpStep(active && !self.isCrouching() ? 1.0F : 0.6F);
+        boolean active = LostTrinketsAPI.getTrinkets(self).isActive(Itms.HORSESHOE.get()) && !self.isCrouching();
+        if (active) {
+            self.setMaxUpStep(1.0F);
+            this.losttrinkets$horseshoeWasActive = true;
+        } else if (this.losttrinkets$horseshoeWasActive) {
+            self.setMaxUpStep(0.6F);
+            this.losttrinkets$horseshoeWasActive = false;
+        }
     }
 
     @Inject(method = "tick", at = @At("HEAD"))

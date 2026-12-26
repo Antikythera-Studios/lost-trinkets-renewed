@@ -18,7 +18,23 @@ public class ThaGhostTrinket extends Trinket<ThaGhostTrinket> implements ITarget
 
     @Override
     public void tick(Level level, BlockPos pos, Player player) {
-        player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 2, 0, false, false, false));
+        if (!level.isClientSide) {
+            MobEffectInstance current = player.getEffect(MobEffects.INVISIBILITY);
+            if (current == null || current.getDuration() < 25) {
+                player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 45, 0, false, false, false));
+            }
+        }
+    }
+
+    @Override
+    public void onDeactivated(Level level, BlockPos pos, Player player) {
+        super.onDeactivated(level, pos, player);
+        if (!level.isClientSide) {
+            MobEffectInstance current = player.getEffect(MobEffects.INVISIBILITY);
+            if (current != null && !current.isVisible() && current.getDuration() <= 45) {
+                player.removeEffect(MobEffects.INVISIBILITY);
+            }
+        }
     }
 
     @Override

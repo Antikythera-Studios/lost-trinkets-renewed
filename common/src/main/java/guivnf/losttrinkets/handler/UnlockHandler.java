@@ -9,6 +9,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import guivnf.losttrinkets.api.LostTrinketsAPI;
+import guivnf.losttrinkets.api.player.PlayerData;
 import guivnf.losttrinkets.api.trinket.ITrinket;
 import guivnf.losttrinkets.config.Configs;
 import guivnf.losttrinkets.impl.LostTrinketsAPIImpl;
@@ -26,6 +28,7 @@ public class UnlockHandler {
 
     private static final Map<UUID, Type> MAP = new HashMap<>();
     private static final Map<UUID, Long> NEXT_ROLL = new HashMap<>();
+    private static final Map<UUID, Integer> FAILED_ROLLS = new HashMap<>();
     private static final int ROLL_DELAY = 10; // ticks
 
     public static void tick(Player player) {
@@ -52,9 +55,18 @@ public class UnlockHandler {
             Type type = MAP.remove(id);
             long now = player.level().getGameTime();
             if (type != null && now >= NEXT_ROLL.getOrDefault(id, 0L)) {
+                PlayerData data = LostTrinketsAPI.getData(player);
+                if (data.unlockDelay > 0) {
+                    return;
+                }
                 NEXT_ROLL.put(id, now + ROLL_DELAY);
-                if (player.level().getRandom().nextInt(type.getRandom()) == 0) {
+                int fails = FAILED_ROLLS.getOrDefault(id, 0);
+                int effectiveBound = Math.max(1, type.getRandom() - fails);
+                if (player.level().getRandom().nextInt(effectiveBound) == 0) {
+                    FAILED_ROLLS.remove(id);
                     UnlockManager.unlock(player, true);
+                } else {
+                    FAILED_ROLLS.put(id, fails + 1);
                 }
             }
         }
