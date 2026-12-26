@@ -22,6 +22,7 @@
   ],
   "client": [
     "ClientEntityMixin",
+    "ClientItemInHandRendererMixin",
     "ClientLivingEntityRendererMixin"
   ],
   "minVersion": "0.8"
